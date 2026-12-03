@@ -21,9 +21,9 @@ internal static class ChestSections
     private static readonly AccessTools.FieldRef<UIBaseChestWindow, MultiInventoryWidget> RightWidget =
         AccessTools.FieldRefAccess<UIBaseChestWindow, MultiInventoryWidget>("rightMultiInventoryWidget");
 
-    private enum Side { None, Player, Storage, ConveyorSlots }
+    private enum Side { None, Player, Storage, ConveyorSlots, Pinned }
 
-    private static readonly Side[] Order = { Side.Player, Side.Storage, Side.ConveyorSlots };
+    private static readonly Side[] Order = { Side.Player, Side.Storage, Side.ConveyorSlots, Side.Pinned };
 
     /// <summary>The side's spoken name, or null outside a two-sided window.</summary>
     internal static string SectionName(GamepadNavigationItem item)
@@ -34,6 +34,7 @@ internal static class ChestSections
             Side.Player => TmpText.Clean(LLBase.L("ui_player")),
             Side.Storage => TmpText.Clean(LLBase.L("ui_storage")),
             Side.ConveyorSlots => Loc.Get("chest.conveyor_slots"),
+            Side.Pinned => Loc.Get("pins.panel"),
             _ => null,
         };
     }
@@ -100,6 +101,9 @@ internal static class ChestSections
 
         var t = item.transform;
         if (item.GetComponentInParent<UIConveyorChestSlot>(includeInactive: true) != null) return Side.ConveyorSlots;
+
+        // The list of what the player's pinned recipes still need, left of the bag (2026-12-03 update).
+        if (item.GetComponentInParent<PinnedItemsPanelEntry>(includeInactive: true) != null) return Side.Pinned;
 
         var left = LeftWidget(window);
         if (left != null && t.IsChildOf(left.transform)) return Side.Player;

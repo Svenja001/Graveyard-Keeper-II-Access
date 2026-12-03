@@ -1,23 +1,23 @@
 namespace GraveyardKeeper2Accessibility;
 
 /// <summary>
-/// Putting things on the hotbar (1–4).
+/// Putting things on the hotbar (1–8).
 ///
 /// <para>
 /// The game's only way in is the inventory context menu, "An Schnellleiste anheften", which opens
-/// <c>UIHotBarSelectionWindow</c>: the four slots, waiting for 1–4 or a click. That window was
+/// <c>UIHotBarSelectionWindow</c>: the eight slots, waiting for 1–8 or a click. That window was
 /// unusable blind - it says nothing, its slots read as bare "Leerer Platz", and the context menu
 /// itself sits behind the inventory's second action, which on a keyboard shares Space with the
 /// game's Select (that uses the item). So:
 /// </para>
 /// <list type="bullet">
-///   <item>In the inventory, 1–4 on a focused item pins it to that slot directly.</item>
+///   <item>In the inventory, 1–8 on a focused item pins it to that slot directly.</item>
 ///   <item>The slot window, however it was opened, says what is being pinned and what the slots
-///   hold; arrows choose a slot, Enter or 1–4 pins, Escape cancels.</item>
+///   hold; arrows choose a slot, Enter or 1–8 pins, Escape cancels.</item>
 ///   <item>Every pin says where the item went and what it replaced.</item>
 /// </list>
 /// <para>
-/// 1–4 are read from the game's own UseHotBarItem bindings, so a player who moved those keys keeps
+/// 1–8 are read from the game's own UseHotBarItem bindings, so a player who moved those keys keeps
 /// them. Pinning goes through <c>PlayerData.SetHotBarItemAtIndex</c>, the call both of the game's
 /// paths make, which also takes the item off any other slot it was on.
 /// </para>
@@ -32,10 +32,8 @@ internal static class HotBarReader
             AccessTools.FieldRefAccess<LazyWidget<UIHotBarSelectionWindowData>, UIHotBarSelectionWindowData>("data");
     }
 
-    private static readonly GameKey[] SlotKeys =
-    {
-        GameKey.UseHotBarItem1, GameKey.UseHotBarItem2, GameKey.UseHotBarItem3, GameKey.UseHotBarItem4,
-    };
+    /// <summary>The game's own slot keys: eight since the 2026-12-03 update (1-8 on the keyboard).</summary>
+    private static GameKey[] SlotKeys => UIHotBarWidget.SlotKeys;
 
     /// <summary>The slot the arrows are on in the slot window, 0-based.</summary>
     private static int _slot;
@@ -74,7 +72,7 @@ internal static class HotBarReader
     // ---- keys ---------------------------------------------------------------------------------
 
     /// <summary>
-    /// Arrows, Enter and 1–4 in the slot window; 1–4 on an item in the inventory. False when
+    /// Arrows, Enter and 1–8 in the slot window; 1–8 on an item in the inventory. False when
     /// neither applies, so the key goes on to its usual meaning.
     /// </summary>
     internal static bool TryKeys(bool enter)
@@ -257,7 +255,7 @@ internal static class HotBarReader
         if (!_pinnedWhileOpen) Say(Loc.Get("hotbar.cancelled"));
     }
 
-    private static int SlotCount() => Math.Max(1, MainGame.PlayerData?.pinnedItems?.Length ?? 4);
+    private static int SlotCount() => Math.Max(1, MainGame.PlayerData?.pinnedItems?.Length ?? PlayerData.HotBarSlotCount);
 
     /// <summary>"Platz 2: Bier, 3" - the same wording as the Y key.</summary>
     private static string SlotText(int i)

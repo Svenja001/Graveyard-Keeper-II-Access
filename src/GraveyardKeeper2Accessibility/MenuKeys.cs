@@ -46,6 +46,9 @@ internal static class MenuKeys
     private static GUIDirection _heldDirection;
     private static float _nextRepeatAt;
 
+    /// <summary>True while the mod's arrow keys and Enter are switched on.</summary>
+    internal static bool ArrowsOn => _enabled != null && _enabled.Value;
+
     internal static void Init(ManualLogSource log, ConfigFile config)
     {
         _log = log;
@@ -84,7 +87,7 @@ internal static class MenuKeys
         // Without this, "return to the menu without saving?" simply cannot be answered yes.
         if (enter && (DialogWindowReader.TryConfirmActiveDialog() || NotesReader.TryClose() || TutorialReader.TryConfirm() ||
                       StationsReader.TryConfirm() || TreesReader.TryConfirm() || ItemCountReader.TryConfirm() ||
-                      BodyWindowsReader.TryEnter() || ChestButtons.TryPress() || PrMachineReader.TryPress() || QuestPageReader.TryConfirm() || SurveyResultReader.TryConfirm() || MilitaryReader.TryConfirm()))
+                      BodyWindowsReader.TryEnter() || ButtonStops.TryPress() || PrMachineReader.TryPress() || QuestPageReader.TryConfirm() || SurveyResultReader.TryConfirm() || MilitaryReader.TryConfirm()))
         {
             _heldKey = KeyCode.None;
             return;
@@ -99,7 +102,7 @@ internal static class MenuKeys
             return;
         }
 
-        // The hotbar slot window: arrows pick a slot, Enter or 1-4 pins. And 1-4 on an item in the
+        // The hotbar slot window: arrows pick a slot, Enter or 1-8 pins. And 1-8 on an item in the
         // inventory pins it straight to that slot - see HotBarReader.
         if (HotBarReader.TryKeys(enter) || ItemMenuReader.TryKeys())
         {
@@ -137,7 +140,7 @@ internal static class MenuKeys
             return;
         }
 
-        if (_itemMoveKey.Value.IsDown() && (ChestButtons.TryPress() || TryMoveFocusedItem()))
+        if (_itemMoveKey.Value.IsDown() && (ButtonStops.TryPress() || TryMoveFocusedItem()))
         {
             _heldKey = KeyCode.None;
             return;
@@ -186,7 +189,7 @@ internal static class MenuKeys
     {
         UiNarrator.ArrowPressed();
         if (CraftReader.TryArrow(direction) || StationsReader.TryArrow(direction) ||
-            BodyWindowsReader.TryArrow(controller, direction) || ChestButtons.TryArrow(controller, direction) ||
+            BodyWindowsReader.TryArrow(controller, direction) || ButtonStops.TryArrow(controller, direction) ||
             PrMachineReader.TryArrow(controller, direction) ||
             PickerNav.TryArrow(controller, direction)) return;
         controller.Navigate(direction);

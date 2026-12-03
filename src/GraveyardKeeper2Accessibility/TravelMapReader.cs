@@ -84,6 +84,18 @@ internal static class TravelMapReader
     }
 
     /// <summary>
+    /// Since the 2026-12-03 update the map moves its own highlight between stones while an arrow
+    /// key (or the d-pad) is held, picking the nearest stone in that direction on the picture. The
+    /// mod's list sits on the same arrows, so both moved at once: the game's highlight jumped
+    /// around the picture, and its Select key (Space) would have pressed a different stone from
+    /// the one the mod had just named. While the mod's list is in charge the game's step is
+    /// skipped; with the mod's arrow keys switched off it runs as before.
+    /// </summary>
+    [HarmonyPatch(typeof(UIMapWindow), "UpdateMilestoneNavigation")]
+    [HarmonyPrefix]
+    private static bool UIMapWindow_UpdateMilestoneNavigation() => !(MenuKeys.ArrowsOn && _stones.Count > 0);
+
+    /// <summary>
     /// The stones the map drew as pressable. <c>IsInteractable</c> is the map's own verdict - it is
     /// false for a stone not yet activated, for the stone underfoot, and for every stone when the
     /// map was opened only to look at - so nothing locked can slip into the list.

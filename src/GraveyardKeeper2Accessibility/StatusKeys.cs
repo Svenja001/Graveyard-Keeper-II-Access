@@ -308,7 +308,12 @@ internal static class StatusKeys
             var id = pinned[i];
             if (string.IsNullOrEmpty(id))
             {
-                parts.Add(Loc.Fmt("status.slot_empty", i + 1));
+                // Eight slots since the 2026-12-03 update: a run of empty ones is said once,
+                // "slots 5 to 8 empty", not four times.
+                var last = i;
+                while (last + 1 < pinned.Length && string.IsNullOrEmpty(pinned[last + 1])) last++;
+                parts.Add(last == i ? Loc.Fmt("status.slot_empty", i + 1) : Loc.Fmt("status.slots_empty", i + 1, last + 1));
+                i = last;
                 continue;
             }
 

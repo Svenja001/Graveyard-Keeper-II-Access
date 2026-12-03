@@ -196,7 +196,7 @@ internal static class UiNarrator
             _lastPart = null;
             FocusedItem = null;
             BodyWindowsReader.Reset();
-            ChestButtons.Reset();
+            ButtonStops.Reset();
             PrMachineReader.Reset();
             CraftReader.Reset();
             StationsReader.Reset();
@@ -376,7 +376,7 @@ internal static class UiNarrator
         {
             // Station cells first: recipe and queue cells are item cells drawn without an item, which
             // the generic item-cell reading would call empty - see CraftReader.
-            var ordered = DescribeSwitch(item) ?? PrMachineReader.DescribeWidget(item) ?? DialogueReader.DescribeWidget(item) ?? OrdersReader.DescribeWidget(item) ?? CraftReader.DescribeWidget(item) ?? StationsReader.DescribeWidget(item) ??
+            var ordered = DescribeSwitch(item) ?? PrMachineReader.DescribeWidget(item) ?? DialogueReader.DescribeWidget(item) ?? OrdersReader.DescribeWidget(item) ?? PinsReader.DescribeWidget(item) ?? CraftReader.DescribeWidget(item) ?? StationsReader.DescribeWidget(item) ??
                           TreesReader.DescribeWidget(item) ?? QuestPageReader.DescribeWidget(item) ?? FolioReader.DescribeWidget(item) ?? DescribeItemCell(item) ??
                           BuildingReader.DescribeWidget(item) ?? MilitaryReader.DescribeWidget(item) ?? ItemMenuReader.DescribeWidget(item);
             if (ordered != null) return VendorReader.WithPrice(item, ordered);
@@ -483,7 +483,11 @@ internal static class UiNarrator
 
         // "Schnellleiste 2" on an inventory item that is pinned - see HotBarReader.
         var pinned = cell.GetComponentInParent<CharMainPageWidget>() == null ? null : HotBarReader.PinnedNote(displaying.id);
-        return pinned == null ? text : $"{text}, {pinned}";
+        if (pinned != null) text = $"{text}, {pinned}";
+
+        // "needed for a pin" - the pin mark the game puts on such items (2026-12-03 update).
+        var forPin = PinsReader.ItemNote(displaying.id);
+        return forPin == null ? text : $"{text}, {forPin}";
     }
 
     private static void AddPart(List<string> parts, string raw)

@@ -108,6 +108,27 @@ internal static class ObjectStatus
 
         try
         {
+            // The pin bubble over a chest that holds what a pinned recipe still needs.
+            var pinned = PinsReader.ChestNote(data);
+            if (pinned != null) parts.Add(pinned);
+        }
+        catch (Exception ex)
+        {
+            _log?.LogWarning($"[Status] Could not read the pinned items in '{data.id}': {ex.Message}");
+        }
+
+        try
+        {
+            var fisher = Fisher(data);
+            if (fisher != null) parts.Add(fisher);
+        }
+        catch (Exception ex)
+        {
+            _log?.LogWarning($"[Status] Could not read the fisher of '{data.id}': {ex.Message}");
+        }
+
+        try
+        {
             var stock = Stock(data);
             if (stock != null) parts.Add(stock);
         }
@@ -128,6 +149,35 @@ internal static class ObjectStatus
 
         return parts.Count == 0 ? null : string.Join(", ", parts);
     }
+
+    /// <summary>
+    /// Zombie fishers (2026-12-03 update). A fishing station takes a zombie carried overhead (E); with
+    /// a fishing rod in its hand it fishes on its own, takes bait from the nearest "chest_fishing"
+    /// and carries the catch there. The station says who fishes there and what they are doing, the
+    /// zombie says what it is doing - above all when it is stuck: no rod, a full chest, no way.
+    /// Null for anything else.
+    /// </summary>
+    internal static string Fisher(WgoData data)
+    {
+        if (data is ZombieWgoData self)
+            return self.ZombieType == ZombieType.Fisher && self.AttachedWgoData != null ? FisherState(self) : null;
+
+        if (data.Definition.interactionType != WGODef.InteractionType.FishingStation) return null;
+        if (data.Worker is not ZombieWgoData zombie) return Loc.Get("status.fisher_none");
+        var name = ZombieName(zombie) ?? ItemText.Name(zombie.ZombieItem?.id);
+        return Loc.Fmt("status.fisher", name, FisherState(zombie));
+    }
+
+    private static string FisherState(ZombieWgoData zombie) => zombie.FisherState switch
+    {
+        ZombieWgoData.ZombieFisherState.Fishing => Loc.Get("status.fisher_fishing"),
+        ZombieWgoData.ZombieFisherState.WaitingForRod => Loc.Get(zombie.ShouldShowNoFishingRodIcon ? "status.fisher_no_rod" : "status.fisher_waiting"),
+        ZombieWgoData.ZombieFisherState.WaitingForStorage => Loc.Get("status.fisher_no_storage"),
+        ZombieWgoData.ZombieFisherState.FailedToFindPath => Loc.Get("status.fisher_no_path"),
+        ZombieWgoData.ZombieFisherState.GoToChest => Loc.Get("status.fisher_to_chest"),
+        ZombieWgoData.ZombieFisherState.ReturnToStation => Loc.Get("status.fisher_returning"),
+        _ => zombie.FisherState.ToString(),
+    };
 
     /// <summary>"Urnen-Uli" - a zombie's own name, said in the list instead of "zombie". Null for anything else.</summary>
     internal static string ZombieName(WgoData data)

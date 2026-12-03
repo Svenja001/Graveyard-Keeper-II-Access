@@ -715,6 +715,7 @@ internal static class StationsReader
         parts.Add(count == 0
             ? TmpText.Clean(LLBase.L("ui_builddesk_town_is_empty"))
             : Loc.Fmt("station.town_count", count));
+        if (count > 0) parts.Add(Loc.Fmt("build.pin_hint", PinsReader.KeyName));
         return Join(parts.ToArray());
     }
 

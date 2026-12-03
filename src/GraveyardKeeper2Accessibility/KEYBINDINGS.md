@@ -64,7 +64,7 @@ and Z, because R, P and Q are the game's own keys here (rotate, inspirations, qu
 | **Z** | Day of the week, day number and time of day. |
 | **G** | The zone you are standing in and its rating — the graveyard's quality, for example. In the factory it goes on with the factory's state (see below). |
 | **Shift+G** / **Ctrl+G** | In the factory: the next / previous conveyor line. |
-| **Y** | What you carry overhead (and, for a supply crate, where it goes), then what is in the four hotbar slots and how many of each you are carrying. |
+| **Y** | What you carry overhead (and, for a supply crate, where it goes), then what is in the eight hotbar slots and how many of each you are carrying. A run of empty slots is said once. |
 | **O** | In a window: full details of the focused item — name, stars, how many you have, and its tooltip or description. Anywhere else a tooltip is showing, reads it again in full. |
 | **U** | What the map shows on its day icons: zombies and their limit, the PR machine's days left, town reputation, the trade orders ("3 of 5 Pottery"), the morgue, and the church and graveyard quality. Works anywhere. |
 
@@ -158,9 +158,9 @@ So there are two sets of keys that both work, and neither disturbs the other:
 | **W / A / S / D** | The same thing, using the game's own bindings. |
 | **Enter** | Activate the focused control — added by the mod. |
 | **F6** | In a chest, shop or conveyor chest: jump between your bag, the chest and the conveyor slots. The side is also named whenever you arrow into it. In a chest, each bag you carry is a stop of its own. On the character page: jump between your inventory and each bag you carry (and the bag you opened). The bag's name is also said whenever you arrow into it; two bags of one kind are numbered. |
-| **Up arrow, then Enter** | In a chest: Up from the top row lands on "Move all identical items to the chest", and Enter puts everything you carry that the chest already holds into it — added by the mod. Down goes back. The game hides this button unless you use the mouse. |
+| **Up arrow, then Enter** | In a chest: Up from the top row lands on "Move all identical items to the chest", and Enter puts everything you carry that the chest already holds into it — added by the mod. When you have pinned recipes, Up once more lands on "Take what your pins need". Down goes back. The game hides these buttons unless you use the mouse. |
 | **Space** | On an item in a chest, shop or your bag: move it to the other side (out of the chest into your bag, or back) — added by the mod. The game only offers this on a controller or the right mouse button. |
-| **1 – 4** | On an item in your inventory (character page): put it on that hotbar slot — added by the mod. You hear "… on hotbar slot 2", and what it replaced. Items that cannot be used from the hotbar say so. Inventory items already on the hotbar say "hotbar 2". |
+| **1 – 8** | On an item in your inventory (character page): put it on that hotbar slot — added by the mod. You hear "… on hotbar slot 2", and what it replaced. Items that cannot be used from the hotbar say so. Inventory items already on the hotbar say "hotbar 2". |
 | **Shift+F10** or the **Applications key** | On an item in your inventory: open its menu — use, plant or equip, put on the hotbar, destroy — without using the item. Arrows and Enter choose; greyed-out entries say "unavailable". Destroying removes the whole stack at once, with no question asked, and says what was destroyed. — added by the mod |
 | **Escape** | Go back / close the window — the game's own. |
 | **Mouse** | Still works exactly as before. |
@@ -195,7 +195,7 @@ stand up. **E** or **Escape** stands you up. Resting passes time faster but does
 not cure insanity or lack of sleep. Autowalk waits until you stand up.
 
 **Hotbar slot window** ("put on the hotbar" in an item's menu, Shift+F10): says the item and what the
-four slots hold. Arrows choose a slot, **Enter** or **1 – 4** puts the item there, **Escape** leaves
+eight slots hold. Arrows choose a slot, **Enter** or **1 – 8** puts the item there, **Escape** leaves
 the hotbar unchanged.
 
 **How many? window** (moving, selling or buying part of a stack): says the item, the amount and the
@@ -239,9 +239,11 @@ and **F8** reads it again at any time.
 | **F** | Make it: craft, place fuel, mix, study, plant. The game's own key for crafting; the mod makes it work at the alchemy table, study table and garden bed too. If it cannot be done, F says why. |
 | **Space** | In a recipe's setup window: add it to the station's queue instead of starting it now — for zombies, or for later. |
 | **F6** | At a workbench or furnace: jump between the recipe list and the queue. |
+| **C** | At the alchemy table: opens the list of mixes you know (see below). |
 | **C / Shift+C** | At a workbench or furnace: next / previous learned recipe, in the order the station counts them, going round at the ends; unknown recipes are skipped. Each recipe says its position, "5 of 24". The arrows move through the recipe grid row by row and stop at the end of each row. |
-| **Up / Down** | On the amount (the first cell in a recipe's setup window): more or fewer. On an ingredient that comes in several kinds ("any wood"): switch kind. In the queue: more or fewer of that order; down to zero removes it. |
-| **Left / Right** | At the alchemy table, on the result: more or fewer. |
+| **Up / Down** | On the amount (the first cell in a recipe's setup window): more or fewer. On an ingredient that comes in several kinds ("any wood"): switch kind. In the queue: more or fewer of that order; down to zero removes it. At the alchemy table: more or fewer, wherever you are — the game's own behaviour since the December 2026 update. |
+| **Left / Right** | At the alchemy table: move between the slots, the boost and the result. Right past the last one reaches "Known mixes" and then "Pin this recipe". |
+| **X** | In a recipe's setup window, at the alchemy table and in the building windows: pin it (see Pinned recipes below). |
 | **Ctrl+Left / Ctrl+Right** | In the queue: move an order earlier or later. |
 | **Enter** | On a recipe: open its setup window. On an empty slot (alchemy, study table, garden bed): pick what goes in. |
 | **Space** | On a filled slot (alchemy, study table, garden bed): take it back out. |
@@ -253,6 +255,30 @@ every ingredient with how many you have, energy and insanity cost, how long it t
 against what it needs, and either the keys to make it or the reason it cannot be made — "not enough
 ingredients", "the right tool is not equipped", and so on. The alchemy table says what is in the
 flask, the runes they add up to, what they make, and how many flasks you have.
+
+**Known mixes** (C at the alchemy table, or the stop right of its slots): the mixes you have already
+made that fit this table. It says how many there are and how many you can make now; each says what it
+makes, "5 of 9", its ingredients with how many you have, any boost, and whether you can make it.
+Enter puts its ingredients in the slots, then the table says what is in the flask. Escape goes back.
+
+## Pinned recipes
+
+Since the December 2026 update a recipe, a building or an alchemy mix can be pinned, with a count.
+The game then keeps a shopping list. The game offers all of this only to the mouse or a controller;
+the mod adds:
+
+| Key | What it does |
+|---|---|
+| **X** | In a recipe's setup window, at the alchemy table, and on an entry in a building window: pin it. Pressing again adds one more to make. You hear what was pinned, how many and what it still needs. In the setup window and at the alchemy table the pin is also a stop: Right past the last control. |
+| **X** in a chest | Take what your pins still need out of the chest. Also a stop: Up from the top row, then Up again. You hear what was taken. |
+| **X** anywhere else | Read all your pins: each with how many to make and what is still missing. |
+| **Plus / Minus** | On a pin on the character page: one more / one fewer to make. Down to zero removes it. |
+| **Delete** | On a pin on the character page: remove it. |
+
+Also said: items in your bag and in chests that a pin needs ("needed for a pin"); the chest's own
+list of what the pins need (a section of the chest, F6 reaches it); the character page summary says
+how many pins there are; a pin counting down as you make things ("2 more to make", "done"); and in
+the object list, chests that hold something your pins need.
 
 Space and F6 only do this while a station is open; elsewhere they keep their usual jobs. If the
 game turns out to have its own keyboard key for one of these actions, the mod leaves that key to the
@@ -280,6 +306,11 @@ Each is read out when it opens; **F8** reads it again.
   on. **Ctrl+Up / Ctrl+Down** switch between its character page and perks page (on the character
   page **Ctrl+Left / Ctrl+Right** do too); **Space** takes an item out of its organs, pockets or
   equipment. A zombie holds one perk per red skull, and pays for perks with its own points.
+- **Zombie fishing stations:** carry a zombie there and press E to put it to work; E with your hands
+  free takes it back, F opens its window. It fishes only with a **fishing rod** in its hand, takes
+  bait from the nearest fishing chest and carries the catch there. In the object list the station
+  says who fishes there and what they are doing; a fisher says when it is stuck: no rod, the fishing
+  chest full, or no way to walk.
 - **Zombie choir (in the church):** says how many zombies are singing and how many places are free.
   **E** puts the zombie you carry in; **F** takes one out and puts it on your head.
 - **Zombies in the object list** say their name and what they have equipped - tool (with the mastery

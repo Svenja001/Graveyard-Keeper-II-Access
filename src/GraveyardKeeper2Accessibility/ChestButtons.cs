@@ -9,8 +9,8 @@ namespace GraveyardKeeper2Accessibility;
 /// <c>GameKey.MoveAllItemsFromPlayer</c>, a controller button with no keyboard binding. So, as
 /// with the corpse panel's take-body button (see <see cref="BodyWindowsReader"/>), the mod adds one
 /// stop above the window's own: Up arrow from the top row of either side lands on it, Enter (or
-/// the move-item key) presses it, Down goes back to where focus was. The game's focus is taken off
-/// the cell underneath while the stop is current, so Enter cannot act on an item by accident.
+/// the move-item key) presses it, Down goes back to where focus was. Since 2026-12-03 the stop is one
+/// of <see cref="ButtonStops"/>, and Up again reaches the chest's new "take what your pins need".
 /// Covers every <c>UIBaseChestWindow</c>: plain, conveyor, vegetable and wine chests.
 /// </para>
 /// </summary>
@@ -25,27 +25,20 @@ internal static class ChestButtons
     // Virtual: the conveyor chests override it to do nothing while a slot is being assigned.
     private static readonly MethodInfo AllToChestPressed = AccessTools.Method(typeof(UIBaseChestWindow), "OnAllToChestPressed");
 
-    private static bool _onStop;
-    private static GamepadNavigationItem _returnItem;
-
-    internal static void Reset()
+    /// <summary>
+    /// The chest's stops, above its top row: "move all identical items" (not in a take-only chest)
+    /// and, since the 2026-12-03 update, "take what your pins need" (see <see cref="PinsReader"/>).
+    /// </summary>
+    internal static void Init() => ButtonStops.Register(window =>
     {
-        _onStop = false;
-        _returnItem = null;
-    }
-
-    /// <summary>Whether the stop is current. Clears itself when the game has put focus elsewhere.</summary>
-    private static bool OnStop(out UIBaseChestWindow window)
-    {
-        window = LazyWindowsStackController.ActiveWindow as UIBaseChestWindow;
-        if (!_onStop) return false;
-        if (window == null || window.GetComponentInChildren<GamepadNavigationController>()?.FocusedItem != null)
-        {
-            Reset();
-            return false;
-        }
-        return true;
-    }
+        if (window is not UIBaseChestWindow chest) return null;
+        var stops = new List<ButtonStop>();
+        if (!TakeOnly(chest))
+            stops.Add(new ButtonStop { Name = MoveAllLabel(), Unavailable = () => Available(chest, out var r) ? null : r, Press = () => MoveAll(chest) });
+        var pinned = PinsReader.TakeStop(chest);
+        if (pinned != null) stops.Add(pinned);
+        return new ButtonStops.StopSet { Edge = GUIDirection.Up, Stops = stops };
+    });
 
     private static bool Available(UIBaseChestWindow window, out string reason)
     {
@@ -64,110 +57,31 @@ internal static class ChestButtons
         return true;
     }
 
-    private static string StopText(UIBaseChestWindow window)
+    private static string MoveAllLabel()
     {
         var label = TmpText.Clean(LLBase.L("btn_hint_move_all_identical_items"));
-        if (string.IsNullOrWhiteSpace(label) || label == "btn_hint_move_all_identical_items") label = Loc.Get("chest.all_similar_button");
-        return Available(window, out var reason)
-            ? Loc.Fmt("body.take_stop", label)
-            : Loc.Fmt("body.take_stop_disabled", label, reason);
+        return string.IsNullOrWhiteSpace(label) || label == "btn_hint_move_all_identical_items" ? Loc.Get("chest.all_similar_button") : label;
     }
 
-    /// <summary>
-    /// An arrow in a chest window. True when the stop used it: Up from the top row, or any arrow
-    /// while on the stop.
-    /// </summary>
-    internal static bool TryArrow(GamepadNavigationController controller, GUIDirection direction)
+    private static string MoveAll(UIBaseChestWindow window)
     {
-        if (OnStop(out var window))
-        {
-            try
-            {
-                if (direction == GUIDirection.Up)
-                {
-                    ScreenReader.Say(StopText(window));
-                    return true;
-                }
-                var back = _returnItem;
-                Reset();
-                if (back != null && back.isActiveAndEnabled) controller.SetFocusedItem(back);
-                else controller.FocusOnFirstActive();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Plugin.Log?.LogError($"[Chest] Leaving the move-all stop failed: {ex.GetType().Name}: {ex.Message}");
-                Reset();
-                return false;
-            }
-        }
-
-        // A take-only chest (2026-10-13 update) has no such button on screen either.
-        if (window == null || direction != GUIDirection.Up || TakeOnly(window)) return false;
-
-        try
-        {
-            // Up from the top row: the game either leaves focus where it is or wraps to the bottom.
-            // Neither is wanted here, so the wrap is switched off for this one step.
-            var before = controller.FocusedItem;
-            var loop = controller.loopVerticalNavigation;
-            controller.loopVerticalNavigation = false;
-            try { controller.Navigate(direction); }
-            finally { controller.loopVerticalNavigation = loop; }
-            if (before != null && controller.FocusedItem != before) return true;
-
-            _returnItem = controller.FocusedItem ?? before;
-            _returnItem?.Unfocus();
-            _onStop = true;
-            ScreenReader.Say(StopText(window));
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log?.LogError($"[Chest] Move-all stop failed: {ex.GetType().Name}: {ex.Message}");
-            Reset();
-            return false;
-        }
+        // The player's side loses exactly what the chest takes, so what moved is the difference
+        // between before and after. The game's OnItemsRemove is no help here: for this move it
+        // reports the container ("Inventar"), not the items taken out of it.
+        var source = WindowData(window)?.FirstMultiInventoryData?.SelectedWidgetData?.Inventory;
+        var before = Counts(source);
+        AllToChestPressed.Invoke(window, null);
+        var moved = Difference(before, Counts(source));
+        Plugin.Log?.LogInfo($"[Chest] Moved all similar items into the chest: {moved}.");
+        return moved.Length > 0 ? Loc.Fmt("menu.moved", moved) : Loc.Get("chest.all_similar_done");
     }
 
-    /// <summary>Enter or the move-item key on the stop. False when the stop is not current.</summary>
-    internal static bool TryPress()
-    {
-        if (!OnStop(out var window)) return false;
-        try
-        {
-            if (!Available(window, out var reason))
-            {
-                ScreenReader.Say(reason);
-                return true;
-            }
-
-            // The player's side loses exactly what the chest takes, so what moved is the difference
-            // between before and after. The game's OnItemsRemove is no help here: for this move it
-            // reports the container ("Inventar"), not the items taken out of it.
-            var source = WindowData(window)?.FirstMultiInventoryData?.SelectedWidgetData?.Inventory;
-            var before = Counts(source);
-            AllToChestPressed.Invoke(window, null);
-            var after = Counts(source);
-
-            var parts = before
-                .Select(kv => (id: kv.Key, count: kv.Value - (after.TryGetValue(kv.Key, out var left) ? left : 0)))
-                .Where(p => p.count > 0)
-                .Select(p => p.count > 1 ? $"{p.count} {ItemText.Name(p.id)}" : ItemText.Name(p.id))
-                .ToList();
-            Plugin.Log?.LogInfo($"[Chest] Moved all similar items into the chest: {string.Join(", ", parts)}.");
-            ScreenReader.Say(parts.Count > 0 ? Loc.Fmt("menu.moved", string.Join(", ", parts)) : Loc.Get("chest.all_similar_done"));
-
-            // The window may have redrawn and put focus on a cell; the stop follows the game then.
-            OnStop(out _);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log?.LogError($"[Chest] Moving all similar items failed: {ex.GetType().Name}: {ex.Message}");
-            return true;
-        }
-    }
+    /// <summary>"3 Plank, Salt" - what went down from one count to the other.</summary>
+    internal static string Difference(Dictionary<string, int> before, Dictionary<string, int> after) =>
+        string.Join(", ", before
+            .Select(kv => (id: kv.Key, count: kv.Value - (after.TryGetValue(kv.Key, out var left) ? left : 0)))
+            .Where(p => p.count > 0)
+            .Select(p => p.count > 1 ? $"{p.count} {ItemText.Name(p.id)}" : ItemText.Name(p.id)));
 
     /// <summary>
     /// A chest the player may only take from (<c>TakeOnlySerializedItemProperty</c>, since the
@@ -181,7 +95,7 @@ internal static class ChestButtons
     }
 
     /// <summary>How many of each item an inventory holds at the top level - bags are left alone by the move.</summary>
-    private static Dictionary<string, int> Counts(Inventory inventory)
+    internal static Dictionary<string, int> Counts(Inventory inventory)
     {
         var counts = new Dictionary<string, int>();
         var items = inventory?.Data?.Inventory;
@@ -192,13 +106,5 @@ internal static class ChestButtons
             counts[item.id] = (counts.TryGetValue(item.id, out var n) ? n : 0) + Math.Max(1, item.Count);
         }
         return counts;
-    }
-
-    /// <summary>F8 on the stop says the stop again.</summary>
-    internal static bool TryRepeat()
-    {
-        if (!OnStop(out var window)) return false;
-        ScreenReader.Say(StopText(window));
-        return true;
     }
 }

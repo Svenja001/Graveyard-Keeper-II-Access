@@ -128,6 +128,7 @@ internal static class BuildingReader
 
             var count = Displayed(__instance)?.Count ?? 0;
             var line = Loc.Fmt("build.tab", TmpText.Clean(LLBase.L(tabs[tab])), tab + 1, tabs.Count, count);
+            if (count > 0) line = $"{line}. {Loc.Fmt("build.pin_hint", PinsReader.KeyName)}";
 
             // The first entry was focused (and spoken) while the tab drew; the tab comes first so
             // the entry makes sense, then the entry again.

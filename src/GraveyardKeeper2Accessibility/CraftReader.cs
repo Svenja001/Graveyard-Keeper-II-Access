@@ -28,7 +28,8 @@ namespace GraveyardKeeper2Accessibility;
 /// is known for certain (StartCraft is F). For the rest the mod asks the running game
 /// (<see cref="GameKeys"/>) and acts itself only when the game does not already react to the same key.
 /// The arrow keys are routed the way W/S/A/D already are in-game: up/down change the amount on the
-/// output cell and switch the kind of an ingredient; left/right change the alchemy amount.
+/// output cell and switch the kind of an ingredient; at the alchemy table up/down change the amount
+/// anywhere and left/right only move (since the 2026-12-03 update).
 /// </para>
 /// </summary>
 internal static class CraftReader
@@ -173,6 +174,15 @@ internal static class CraftReader
         internal static readonly MethodInfo CraftSwitchZone = AccessTools.Method(typeof(UICraftWindow), "OnSwitchZonePressed");
         internal static readonly MethodInfo CraftMoveQueue = AccessTools.Method(typeof(UICraftWindow), "TryMoveFocusedQueueItem");
         internal static readonly MethodInfo AlchemyChangeCount = AccessTools.Method(typeof(UIAlchemyWindow), "ChangeCraftCount");
+        internal static readonly MethodInfo AlchemyOpenRecipes = AccessTools.Method(typeof(UIAlchemyWindow), "OpenRecipesWindow");
+        internal static readonly AccessTools.FieldRef<UIAlchemyWindow, LazyButton> AlchemyRecipesButton =
+            AccessTools.FieldRefAccess<UIAlchemyWindow, LazyButton>("recipesBtn");
+        internal static readonly AccessTools.FieldRef<UIAlchemyWindow, LazyButton> AlchemyPlus =
+            AccessTools.FieldRefAccess<UIAlchemyWindow, LazyButton>("plusBtn");
+        internal static readonly AccessTools.FieldRef<UIAlchemyWindow, LazyButton> AlchemyMinus =
+            AccessTools.FieldRefAccess<UIAlchemyWindow, LazyButton>("minusBtn");
+        internal static readonly AccessTools.FieldRef<LazyWidget<UIAlchemyRecipesWindowData>, UIAlchemyRecipesWindowData> RecipesData =
+            AccessTools.FieldRefAccess<LazyWidget<UIAlchemyRecipesWindowData>, UIAlchemyRecipesWindowData>("data");
         internal static readonly MethodInfo AlchemyStart = AccessTools.Method(typeof(UIAlchemyWindow), "OnStartAlchemyPressed");
         internal static readonly MethodInfo SurveyStart = AccessTools.Method(typeof(UIResourceBasedCraftWindow), "OnStartSurveyPressed");
         internal static readonly MethodInfo GardenPlant = AccessTools.Method(typeof(UIGardenBedWindow), "OnPlantButtonPress");
@@ -207,7 +217,7 @@ internal static class CraftReader
         _nextRecipeKey = ModKeys.Bind(config,
             "Crafting", "NextRecipe", new KeyboardShortcut(KeyCode.C),
             "At a workbench or furnace: jumps to the next learned recipe, in the order the station counts them, " +
-            "going round to the first after the last.");
+            "going round to the first after the last. At the alchemy table: opens the list of known mixes.");
         _prevRecipeKey = ModKeys.Bind(config,
             "Crafting", "PreviousRecipe", new KeyboardShortcut(KeyCode.C, KeyCode.LeftShift),
             "The same, backwards.");
@@ -215,6 +225,12 @@ internal static class CraftReader
             "Crafting", "SwitchToQueue", new KeyboardShortcut(KeyCode.F6),
             "At a workbench or furnace: jumps between the recipe list and the queue. Only acts if the " +
             "game does not already use this key for that.");
+
+        // The alchemy table's recipe and pin buttons (2026-12-03 update) sit right of its controls.
+        if (Ready)
+            ButtonStops.Register(window => window is UIAlchemyWindow alchemy
+                ? new ButtonStops.StopSet { Edge = GUIDirection.Right, Stops = new List<ButtonStop> { AlchemyRecipesStop(alchemy), PinsReader.PinStop(alchemy) } }
+                : null);
     }
 
     /// <summary>
@@ -232,7 +248,7 @@ internal static class CraftReader
     /// <summary>True for every window this reader speaks in full, so the generic open/close line stays quiet.</summary>
     internal static bool IsStationWindow(LazyWidgetBase window) =>
         Ready && (window is UICraftWindow || window is UIBaseCraftSelectionWindow || window is UIAlchemyWindow ||
-        window is UIResourceBasedCraftWindow || window is UIGardenBedWindow);
+        window is UIAlchemyRecipesWindow || window is UIResourceBasedCraftWindow || window is UIGardenBedWindow);
 
     /// <summary>True for windows whose slots are filled from a picker, where "move" really means "take back out".</summary>
     internal static bool IsSlotWindow(LazyWidgetBase window) =>
@@ -295,7 +311,7 @@ internal static class CraftReader
             _lastAlchemyCount = AlchemyAmount(__instance);
             var header = Header(G.AlchemyData(__instance)?.Wgo?.Data);
             var slots = G.AlchemyIngredients(__instance)?.Count(i => i != null && i.gameObject.activeSelf) ?? 0;
-            SpeakSummary(__instance, Join(header, Loc.Fmt("craft.alchemy_open", slots), AlchemyState(__instance)));
+            SpeakSummary(__instance, Join(header, Loc.Fmt("craft.alchemy_open", slots, _nextRecipeKey.Value.ToString()), AlchemyState(__instance)));
         });
 
     [HarmonyPatch(typeof(UIAlchemyWindow), "RedrawAlchemyTabLite")]
@@ -427,6 +443,8 @@ internal static class CraftReader
         try
         {
             var preview = item.GetComponentInParent<UICraftPreviewItemCell>();
+            if (preview != null && LazyWindowsStackController.ActiveWindow is UIAlchemyRecipesWindow recipes)
+                return DescribeAlchemyRecipe(recipes, preview);
             if (preview != null) return WithTab(preview, WithPosition(preview, DescribePreview(preview)));
 
             var queued = item.GetComponentInParent<UICraftQueueElementWidget>();
@@ -923,8 +941,84 @@ internal static class CraftReader
             ? Loc.Fmt("craft.key_action", KeyFor(GameKey.AlchemyStart, _startKey), TmpText.Clean(LLBase.L("hint_alchemy")))
             : Loc.Get("craft.alchemy_not_ready"));
 
-        if (mix != null) parts.Add(Loc.Get("craft.alchemy_amount_hint"));
+        if (mix != null) parts.Add(Loc.Fmt("craft.alchemy_amount_hint", PinsReader.KeyName));
         return Join(parts.ToArray());
+    }
+
+    private static bool AlchemyCountUsable(LazyButton button) =>
+        button != null && button.gameObject.activeInHierarchy && button.interactable;
+
+    // ---- the alchemy recipe list (2026-12-03 update) ------------------------------------------
+
+    private static string AlchemyRecipesName()
+    {
+        var label = TmpText.Clean(LLBase.L("ui_alchemy_recipes"));
+        return string.IsNullOrWhiteSpace(label) || label == "ui_alchemy_recipes" ? Loc.Get("craft.alchemy_recipes") : label;
+    }
+
+    private static string AlchemyRecipesProblem(UIAlchemyWindow window)
+    {
+        var button = G.AlchemyRecipesButton(window);
+        return button != null && button.interactable ? null : Loc.Get("craft.alchemy_no_recipes");
+    }
+
+    private static ButtonStop AlchemyRecipesStop(UIAlchemyWindow window) => new()
+    {
+        Name = AlchemyRecipesName(),
+        Unavailable = () => AlchemyRecipesProblem(window),
+        Press = () => { Invoke(G.AlchemyOpenRecipes, window); return null; },
+    };
+
+    /// <summary>C at the alchemy table: the list of mixes already known, which fills the slots with one.</summary>
+    private static bool OpenAlchemyRecipes(UIAlchemyWindow window)
+    {
+        var problem = AlchemyRecipesProblem(window);
+        if (problem != null) Say(problem);
+        else Invoke(G.AlchemyOpenRecipes, window);
+        return true;
+    }
+
+    /// <summary>
+    /// The recipe list: how many mixes and how many can be made now. Choosing one closes the list and
+    /// puts its ingredients (and boost) in the slots - the table then says what is in the flask.
+    /// </summary>
+    [HarmonyPatch(typeof(UIAlchemyRecipesWindow), nameof(UIAlchemyRecipesWindow.Redraw))]
+    [HarmonyPostfix]
+    private static void UIAlchemyRecipesWindow_Redraw(UIAlchemyRecipesWindow __instance) =>
+        Guard("alchemy recipes", () =>
+        {
+            var data = G.RecipesData(__instance);
+            if (data?.Mixes == null) return;
+            var ready = data.Mixes.Count(m => SafeBool(() => data.CanCraft(m)));
+            SpeakSummary(__instance, Loc.Fmt("craft.alchemy_recipes_open", data.Mixes.Count, ready));
+        });
+
+    private static bool SafeBool(Func<bool> f)
+    {
+        try { return f(); }
+        catch { return false; }
+    }
+
+    /// <summary>"Healing Potion, 2 of 9: Alcohol, you have 99; Salt, you have 0; boost: …. Cannot be made right now".</summary>
+    private static string DescribeAlchemyRecipe(UIAlchemyRecipesWindow window, UICraftPreviewItemCell preview)
+    {
+        var data = G.RecipesData(window);
+        var mix = G.PreviewData(preview)?.CraftDef as AlchemyMixDef;
+        if (data == null || mix == null) return null;
+
+        var inventory = MainGame.PlayerController.WorkerMultiInventory;
+        var wgo = data.AssignedWgo?.Data;
+        var parts = new List<string> { ItemText.Name(mix.ResultItem?.id) };
+        var index = data.Mixes.IndexOf(mix);
+        if (index >= 0) parts[0] = Loc.Fmt("craft.recipe_position", parts[0], index + 1, data.Mixes.Count);
+
+        var needs = (mix.ingredients ?? Array.Empty<string>())
+            .Select(id => Loc.Fmt("craft.alchemy_recipe_need", ItemText.Name(id), SafeInt(() => inventory.GetTotalCount(id))))
+            .ToList();
+        if (mix.BoostCraft != null) needs.Add(Loc.Fmt("craft.alchemy_boost", RecipeName(mix.BoostCraft, wgo)));
+        if (needs.Count > 0) parts.Add(string.Join("; ", needs));
+        parts.Add(SafeBool(() => data.CanCraft(mix)) ? Loc.Get("craft.alchemy_recipe_ready") : Loc.Get("craft.alchemy_recipe_missing"));
+        return string.Join(". ", parts);
     }
 
     private static string AlchemyCountLine(UIAlchemyWindow window)
@@ -1089,6 +1183,7 @@ internal static class CraftReader
             if (_startKey.Value.IsDown()) return TryStart(window);
             if (_queueKey.Value.IsDown() && window is UICraftSelectionWindow selection) return TryQueue(selection);
             if (_zoneKey.Value.IsDown() && window is UICraftWindow craft) return TrySwitchZone(craft);
+            if (_nextRecipeKey.Value.IsDown() && window is UIAlchemyWindow alchemy) return OpenAlchemyRecipes(alchemy);
             if (_nextRecipeKey.Value.IsDown() && window is UICraftWindow next) return CycleRecipe(next, 1);
             if (_prevRecipeKey.Value.IsDown() && window is UICraftWindow prev) return CycleRecipe(prev, -1);
         }
@@ -1303,10 +1398,18 @@ internal static class CraftReader
                     return false;
                 }
 
-                case UIAlchemyWindow alchemy when !vertical:
+                // Since the 2026-12-03 update the alchemy table takes Up and Down for the amount
+                // wherever focus is, and moves only left and right (UIAlchemyWindow.OnVerticalPressed);
+                // the arrows do the same here.
+                case UIAlchemyWindow alchemy when vertical:
                 {
-                    var result = G.AlchemyResult(alchemy);
-                    if (result == null || focused != result.GamepadNavigationItem) return false;
+                    if (!AlchemyCountUsable(G.AlchemyPlus(alchemy)) && !AlchemyCountUsable(G.AlchemyMinus(alchemy)))
+                    {
+                        Say(string.IsNullOrEmpty(G.AlchemyMixId(alchemy)) || GameBalance.GetAlchemyMixDef(G.AlchemyMixId(alchemy)) == null
+                            ? Loc.Get("craft.alchemy_amount_no_mix")
+                            : AlchemyCountLine(alchemy));
+                        return true;
+                    }
                     var before = AlchemyAmount(alchemy);
                     Invoke(G.AlchemyChangeCount, alchemy, up ? 1 : -1);
                     if (AlchemyAmount(alchemy) == before) Say(AlchemyCountLine(alchemy));

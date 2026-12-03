@@ -164,6 +164,7 @@ internal static class TreesReader
         {
             CharacterWindowData.CharPage.TechTree => TechTabSummary(window.TechTreePageWidget),
             CharacterWindowData.CharPage.Inspiration => TalentSummary(G.CharData(window)?.InspirationPageWidgetData?.TalentData),
+            CharacterWindowData.CharPage.Main => PinsReader.PageNote(),
             _ => null,
         };
 

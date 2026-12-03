@@ -1,3 +1,38 @@
+## 0.2.5
+
+* **Works with the game update of 3 December 2026.**
+* **The alchemy table works the new way.** The game now uses Up and Down for the amount wherever you
+are in the window, and Left and Right only move between the slots. The arrow keys do the same.
+Without a mix yet, Up and Down say that the amount can only change once the ingredients make one.
+* **The new list of known mixes is read.** Press **C** at the alchemy table, or press Right past the
+last slot to reach the "Known mixes" stop and press Enter. The list says how many mixes you know and
+how many you can make now. Each mix says what it makes, its ingredients with how many you have, and
+whether you can make it. Enter puts its ingredients (and boost) in the slots.
+* **Pinning recipes.** The game can now pin a recipe, building or alchemy mix, with a count, and
+keeps a shopping list for it. On a keyboard all of this was mouse-only. The mod adds:
+  * **X** pins: in a recipe's setup window, at the alchemy table and in the building windows. In the
+  setup window and at the alchemy table there is also a "Pin this recipe" stop, past the last
+  control on the right. You hear what was pinned, how many to make and what it still needs.
+  * **In a chest, X** takes what your pins still need. "Take what your pins need" is also a stop:
+  Up from the top row, then Up once more. You hear what was taken.
+  * **Items that a pin needs** say "needed for a pin", in your bag and in chests. The chest's new
+  list of what your pins need is its own section; F6 reaches it.
+  * **On the character page** each pin is read with what it still needs. Plus and minus change its
+  count, Delete removes it. The page summary says how many pins there are.
+  * **X anywhere else** reads all your pins.
+  * A pin counting down by itself is announced: "2 more to make", or "done".
+  * **In the object list, chests** that hold something your pins need say so.
+* **The hotbar has 8 slots** now, on keys 1 to 8. The mod's 1 to 8 on an inventory item, the slot
+window, the fight announcements and Y all know all eight. Y says a run of empty slots once ("slots 5
+to 8 empty").
+* **Zombie fishers.** Zombie fishing stations are a new category in the object list. A station says
+who fishes there and what they are doing, or that it is empty. A fisher says when it is stuck: no
+fishing rod in its hand, the fishing chest full, or no way to walk.
+* **The travel map no longer moves its own highlight** while you use the arrow keys. Since the
+update the map jumps between stones on its own when an arrow is held, which fought the mod's list:
+Space could have picked a different stone from the one you just heard.
+* **The building windows** say that X pins the focused entry.
+
 ## 0.2.4
 
 * **Every item that can still be researched now says so** in its description: "Study: not

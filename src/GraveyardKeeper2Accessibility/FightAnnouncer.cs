@@ -458,8 +458,8 @@ internal static class FightAnnouncer
 
     // ---- staying alive ---------------------------------------------------------------------
 
-    private static readonly GameKey[] HotBarKeys =
-        { GameKey.UseHotBarItem1, GameKey.UseHotBarItem2, GameKey.UseHotBarItem3, GameKey.UseHotBarItem4 };
+    /// <summary>The game's own slot keys, eight since the 2026-12-03 update.</summary>
+    private static GameKey[] HotBarKeys => UIHotBarWidget.SlotKeys;
 
     private static int _usedSlot = -1;
     private static string _usedId;
@@ -480,6 +480,7 @@ internal static class FightAnnouncer
             {
                 if (!LazyInput.GetKeyDown(HotBarKeys[i])) continue;
                 var pinned = MainGame.PlayerData?.pinnedItems;
+                i = UIHotBarWidget.ResolveSlotIndex(i);
                 _usedSlot = i;
                 _usedId = pinned != null && i < pinned.Length ? pinned[i] : null;
                 _usedHeld = string.IsNullOrEmpty(_usedId) ? 0 : ItemText.Held(_usedId);

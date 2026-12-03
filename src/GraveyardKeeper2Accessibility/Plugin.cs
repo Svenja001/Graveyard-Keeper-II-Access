@@ -65,6 +65,8 @@ public class Plugin : BaseUnityPlugin
         HotBarReader.Init();
         PrMachineReader.Init();
         ItemMenuReader.Init(Config);
+        ChestButtons.Init();
+        PinsReader.Init(Config);
 
         _repeatKey = ModKeys.Bind(Config,
             "Keys", "RepeatFocus", new KeyboardShortcut(KeyCode.F8),
@@ -194,6 +196,11 @@ public class Plugin : BaseUnityPlugin
             Log.LogInfo("Patched planting with a seed in hand.");
             new Harmony(PluginInfo.Guid + ".factory").PatchAll(typeof(FactoryReader));
             Log.LogInfo("Patched building conveyor pieces.");
+            if (PinsReader.Ready)
+            {
+                new Harmony(PluginInfo.Guid + ".pins").PatchAll(typeof(PinsReader));
+                Log.LogInfo("Patched pinned recipes.");
+            }
         }
         catch (Exception ex)
         {
@@ -332,9 +339,10 @@ public class Plugin : BaseUnityPlugin
         AutoWalk.Update();
         Rescue.Update();
         StatusKeys.Update();
+        PinsReader.TryKeys();
         FactoryReader.Update();
 
-        if (_repeatKey.Value.IsDown() && !NotesReader.TryRepeat() && !BodyWindowsReader.TryRepeat() && !ChestButtons.TryRepeat() &&
+        if (_repeatKey.Value.IsDown() && !NotesReader.TryRepeat() && !BodyWindowsReader.TryRepeat() && !ButtonStops.TryRepeat() &&
             !CraftReader.TryRepeat() && !StationsReader.TryRepeat() && !TreesReader.TryRepeat() &&
             !BindingsReader.TryRepeat() && !VendorReader.TryRepeat() && !TravelMapReader.TryRepeat() && !PrMachineReader.TryRepeat())
             UiNarrator.RepeatFocus();
