@@ -1180,12 +1180,12 @@ internal static class CraftReader
 
         try
         {
-            if (_startKey.Value.IsDown()) return TryStart(window);
-            if (_queueKey.Value.IsDown() && window is UICraftSelectionWindow selection) return TryQueue(selection);
-            if (_zoneKey.Value.IsDown() && window is UICraftWindow craft) return TrySwitchZone(craft);
-            if (_nextRecipeKey.Value.IsDown() && window is UIAlchemyWindow alchemy) return OpenAlchemyRecipes(alchemy);
-            if (_nextRecipeKey.Value.IsDown() && window is UICraftWindow next) return CycleRecipe(next, 1);
-            if (_prevRecipeKey.Value.IsDown() && window is UICraftWindow prev) return CycleRecipe(prev, -1);
+            if (_startKey.Value.Down()) return TryStart(window);
+            if (_queueKey.Value.Down() && window is UICraftSelectionWindow selection) return TryQueue(selection);
+            if (_zoneKey.Value.Down() && window is UICraftWindow craft) return TrySwitchZone(craft);
+            if (_nextRecipeKey.Value.Down() && window is UIAlchemyWindow alchemy) return OpenAlchemyRecipes(alchemy);
+            if (_nextRecipeKey.Value.Down() && window is UICraftWindow next) return CycleRecipe(next, 1);
+            if (_prevRecipeKey.Value.Down() && window is UICraftWindow prev) return CycleRecipe(prev, -1);
         }
         catch (Exception ex)
         {

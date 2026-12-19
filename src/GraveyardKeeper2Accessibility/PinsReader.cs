@@ -419,7 +419,7 @@ internal static class PinsReader
         try
         {
             if (TryRowKeys()) return true;
-            if (!_pinKey.Value.IsDown()) return false;
+            if (!_pinKey.Value.Down()) return false;
 
             var window = LazyWindowsStackController.ActiveWindow;
             switch (window)

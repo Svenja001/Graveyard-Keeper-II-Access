@@ -57,7 +57,7 @@ internal static class QuestReader
                 return false;
             }
 
-            if (_questsKey != null && _questsKey.Value.IsDown())
+            if (_questsKey != null && _questsKey.Value.Down())
             {
                 if (_items != null) Close(silent: false);
                 else Open();

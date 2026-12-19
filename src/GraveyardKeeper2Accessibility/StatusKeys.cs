@@ -66,14 +66,14 @@ internal static class StatusKeys
 
         try
         {
-            if (_vitalsKey.Value.IsDown()) SayVitals();
-            else if (_moneyKey.Value.IsDown()) SayMoney();
-            else if (_pointsKey.Value.IsDown()) SayPoints();
-            else if (_timeKey.Value.IsDown()) SayTime();
-            else if (_zoneKey.Value.IsDown()) SayZone();
-            else if (_hotbarKey.Value.IsDown()) SayHotbar();
-            else if (_detailsKey.Value.IsDown()) SayDetails();
-            else if (_overviewKey.Value.IsDown()) SayOverview();
+            if (_vitalsKey.Value.Down()) SayVitals();
+            else if (_moneyKey.Value.Down()) SayMoney();
+            else if (_pointsKey.Value.Down()) SayPoints();
+            else if (_timeKey.Value.Down()) SayTime();
+            else if (_zoneKey.Value.Down()) SayZone();
+            else if (_hotbarKey.Value.Down()) SayHotbar();
+            else if (_detailsKey.Value.Down()) SayDetails();
+            else if (_overviewKey.Value.Down()) SayOverview();
         }
         catch (Exception ex)
         {

@@ -126,7 +126,7 @@ internal static class MenuKeys
 
         // Crafting stations own F (start), Space (add to queue) and F6 (recipes / queue) while one
         // is on top - checked before Space and F6 mean "move item" and "switch chest side".
-        if (VendorReader.TryKeys(_switchSideKey.Value.IsDown()) ||
+        if (VendorReader.TryKeys(_switchSideKey.Value.Down()) ||
             BuildingReader.TryTabKeys() || FolioReader.TryKeys() || BodyWindowsReader.TryTakeBody() || CraftReader.TryKeys() ||
             StationsReader.TryKeys() || TreesReader.TryKeys())
         {
@@ -134,13 +134,13 @@ internal static class MenuKeys
             return;
         }
 
-        if (_switchSideKey.Value.IsDown() && (ChestSections.TryCycle() || InventorySections.TryCycle()))
+        if (_switchSideKey.Value.Down() && (ChestSections.TryCycle() || InventorySections.TryCycle()))
         {
             _heldKey = KeyCode.None;
             return;
         }
 
-        if (_itemMoveKey.Value.IsDown() && (ButtonStops.TryPress() || TryMoveFocusedItem()))
+        if (_itemMoveKey.Value.Down() && (ButtonStops.TryPress() || TryMoveFocusedItem()))
         {
             _heldKey = KeyCode.None;
             return;

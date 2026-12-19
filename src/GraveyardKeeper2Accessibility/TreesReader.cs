@@ -654,8 +654,8 @@ internal static class TreesReader
     {
         if (!Ready || !(LazyWindowsStackController.ActiveWindow is CharacterWindow window)) return false;
 
-        if (_nextUnlockableKey.Value.IsDown()) return CycleUnlockable(window, 1);
-        if (_prevUnlockableKey.Value.IsDown()) return CycleUnlockable(window, -1);
+        if (_nextUnlockableKey.Value.Down()) return CycleUnlockable(window, 1);
+        if (_prevUnlockableKey.Value.Down()) return CycleUnlockable(window, -1);
 
         if (!Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.RightControl)) return false;
 

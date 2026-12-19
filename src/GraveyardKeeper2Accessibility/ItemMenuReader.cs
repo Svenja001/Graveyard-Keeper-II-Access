@@ -40,7 +40,7 @@ internal static class ItemMenuReader
     /// <summary>Opens the focused inventory item's menu. False when the key was not pressed.</summary>
     internal static bool TryKeys()
     {
-        if (_key == null || !(_key.Value.IsDown() || Input.GetKeyDown(KeyCode.Menu))) return false;
+        if (_key == null || !(_key.Value.Down() || Input.GetKeyDown(KeyCode.Menu))) return false;
 
         try
         {

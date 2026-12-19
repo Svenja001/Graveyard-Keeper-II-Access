@@ -64,7 +64,7 @@ internal static class MilitaryReader
     {
         try
         {
-            if (_statusKey.Value.IsDown())
+            if (_statusKey.Value.Down())
             {
                 SayReadiness();
                 return true;

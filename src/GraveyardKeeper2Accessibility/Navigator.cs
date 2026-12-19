@@ -201,7 +201,7 @@ internal static class Navigator
         }
     }
 
-    private static bool Down(ConfigEntry<KeyboardShortcut> key) => key != null && key.Value.IsDown();
+    private static bool Down(ConfigEntry<KeyboardShortcut> key) => key != null && key.Value.Down();
 
     // ---- selection -------------------------------------------------------------------------
 

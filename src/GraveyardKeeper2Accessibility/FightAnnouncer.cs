@@ -45,7 +45,7 @@ internal static class FightAnnouncer
         {
             Subscribe();
 
-            if (_statusKey.Value.IsDown()) SayStatus();
+            if (_statusKey.Value.Down()) SayStatus();
             if (_state != FightState.Disabled) WatchHotBarUse();
 
             if (_state != FightState.Disabled && Time.unscaledTime >= _nextWatch)

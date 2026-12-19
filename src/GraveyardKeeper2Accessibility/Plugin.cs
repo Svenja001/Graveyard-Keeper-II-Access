@@ -28,6 +28,7 @@ public class Plugin : BaseUnityPlugin
         Loc.Init(Log);
         ScreenReader.Init(Log);
         UiNarrator.Init(Log);
+        InputGlyphs.Init(Log);
         MenuKeys.Init(Log, Config);
         WorldAnnouncer.Init(Log, Config);
         Navigator.Init(Log, Config);
@@ -325,7 +326,7 @@ public class Plugin : BaseUnityPlugin
 
         // The bug report window claims every key while open, so letters typed into it do not
         // also fire the mod's own keys.
-        if (BugReportReader.Ready && BugReportReader.Update(_repeatKey.Value.IsDown())) return;
+        if (BugReportReader.Ready && BugReportReader.Update(_repeatKey.Value.Down())) return;
 
         if (MilitaryReader.UpdateKeys()) return;
 
@@ -342,7 +343,7 @@ public class Plugin : BaseUnityPlugin
         PinsReader.TryKeys();
         FactoryReader.Update();
 
-        if (_repeatKey.Value.IsDown() && !NotesReader.TryRepeat() && !BodyWindowsReader.TryRepeat() && !ButtonStops.TryRepeat() &&
+        if (_repeatKey.Value.Down() && !NotesReader.TryRepeat() && !BodyWindowsReader.TryRepeat() && !ButtonStops.TryRepeat() &&
             !CraftReader.TryRepeat() && !StationsReader.TryRepeat() && !TreesReader.TryRepeat() &&
             !BindingsReader.TryRepeat() && !VendorReader.TryRepeat() && !TravelMapReader.TryRepeat() && !PrMachineReader.TryRepeat())
             UiNarrator.RepeatFocus();

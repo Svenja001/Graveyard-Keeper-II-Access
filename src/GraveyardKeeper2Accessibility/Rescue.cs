@@ -101,7 +101,7 @@ internal static class Rescue
 
     internal static void Update()
     {
-        if (_key == null || !_key.Value.IsDown()) return;
+        if (_key == null || !_key.Value.Down()) return;
 
         try
         {

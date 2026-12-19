@@ -1,3 +1,13 @@
+## 0.2.6
+
+* **Works with the game update of 19 December 2026.**
+* **Button hints name your keys again.** Since the update every hint said the Xbox button ("xbox
+button A") instead of "E" or "F". Hints now follow what you play with: keyboard keys on the keyboard,
+controller buttons as soon as you use a controller, and back again.
+* **The mod's keys work with a controller connected.** A connected controller could silence all of
+the mod's keys for a whole session, so the object list and every other mod key said nothing after
+loading a save. A controller button no longer blocks them.
+
 ## 0.2.5
 
 * **Works with the game update of 3 December 2026.**

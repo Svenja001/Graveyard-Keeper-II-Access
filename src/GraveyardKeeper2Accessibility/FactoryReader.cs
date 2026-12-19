@@ -66,8 +66,8 @@ internal static class FactoryReader
 
         try
         {
-            if (_nextLineKey.Value.IsDown()) StepLine(1);
-            else if (_prevLineKey.Value.IsDown()) StepLine(-1);
+            if (_nextLineKey.Value.Down()) StepLine(1);
+            else if (_prevLineKey.Value.Down()) StepLine(-1);
         }
         catch (Exception ex)
         {

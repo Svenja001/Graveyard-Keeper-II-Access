@@ -811,7 +811,7 @@ internal static class StationsReader
         {
             var ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
 
-            if (CraftReader.StartKey.IsDown())
+            if (CraftReader.StartKey.Down())
             {
                 switch (window)
                 {
@@ -857,7 +857,7 @@ internal static class StationsReader
                 return false;
             }
 
-            if (_rollNameKey.Value.IsDown() && window is UIResurrectionWindow roll)
+            if (_rollNameKey.Value.Down() && window is UIResurrectionWindow roll)
             {
                 var data = G.ResurrectionData(roll);
                 if (data == null || data.IsEmpty) return true;
@@ -868,8 +868,8 @@ internal static class StationsReader
 
             if (window is UIZombieWorkerWindow perks)
             {
-                if (TreesReader.NextUnlockableKey.IsDown()) return CycleZombiePerk(perks, 1);
-                if (TreesReader.PrevUnlockableKey.IsDown()) return CycleZombiePerk(perks, -1);
+                if (TreesReader.NextUnlockableKey.Down()) return CycleZombiePerk(perks, 1);
+                if (TreesReader.PrevUnlockableKey.Down()) return CycleZombiePerk(perks, -1);
             }
 
             // As on the tech tree: Ctrl+up/down switch the page, Ctrl+left/right the talent on the

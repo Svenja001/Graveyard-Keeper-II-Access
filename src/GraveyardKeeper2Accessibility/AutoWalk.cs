@@ -225,10 +225,10 @@ internal static class AutoWalk
     {
         try
         {
-            if (_walkObjectiveKey != null && _walkObjectiveKey.Value.IsDown())
+            if (_walkObjectiveKey != null && _walkObjectiveKey.Value.Down())
                 WalkTo(Navigator.ObjectiveTarget(), Loc.Get("nav.no_objective"));
 
-            if (_releaseControlKey != null && _releaseControlKey.Value.IsDown())
+            if (_releaseControlKey != null && _releaseControlKey.Value.Down())
                 ReleaseControl();
 
             if (_nextLegDue && SceneHasControl() == null)

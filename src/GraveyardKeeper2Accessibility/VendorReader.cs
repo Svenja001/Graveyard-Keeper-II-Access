@@ -267,7 +267,7 @@ internal static class VendorReader
             var data = G.Data(window);
             if (data == null) return false;
 
-            if (CraftReader.StartKey.IsDown())
+            if (CraftReader.StartKey.Down())
             {
                 Accept(data);
                 return true;

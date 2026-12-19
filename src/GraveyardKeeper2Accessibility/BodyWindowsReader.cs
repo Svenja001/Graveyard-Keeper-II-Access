@@ -507,7 +507,7 @@ internal static class BodyWindowsReader
     /// <summary>The take-body / exhume key. False when it is not pressed or no such window is on top.</summary>
     internal static bool TryTakeBody()
     {
-        if (_takeBodyKey == null || !_takeBodyKey.Value.IsDown()) return false;
+        if (_takeBodyKey == null || !_takeBodyKey.Value.Down()) return false;
         if (!Corpse(LazyWindowsStackController.ActiveWindow, out var widget, out var data)) return false;
         Take(widget, data);
         return true;
